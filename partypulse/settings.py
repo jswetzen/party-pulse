@@ -32,6 +32,11 @@ ALLOWED_HOSTS = [h for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "").split(","
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 CSRF_TRUSTED_ORIGINS = [f"https://{h}" for h in ALLOWED_HOSTS if h not in ("127.0.0.1", "localhost")]
 
+if not DEBUG:
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 30 * 24 * 3600
+
 
 # Application definition
 
@@ -121,5 +126,9 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # Host console + Django admin share the same login (django.contrib.auth) —
 # one shared operator account for the host, gated with @staff_member_required.
 # See PLAN.md "Host console auth".
+AUTHENTICATION_BACKENDS = [
+    "pulse.login_throttle.LoginThrottleBackend",
+    "django.contrib.auth.backends.ModelBackend",
+]
 LOGIN_URL = "/host/login/"
 LOGIN_REDIRECT_URL = "/host/"

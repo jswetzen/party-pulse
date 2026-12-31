@@ -51,10 +51,19 @@
     function renderIdentities() {
       const identities = loadIdentities();
       const container = document.getElementById("known-identities");
-      if (identities.length === 0) { container.innerHTML = ""; return; }
-      container.innerHTML = '<p class="eyebrow">Fortsätt som</p>' + identities.map(i =>
-        `<button type="button" class="identity-btn" onclick="location.href='/r/${i.id}/'">${i.alias}</button>`
-      ).join("");
+      container.replaceChildren();
+      if (identities.length === 0) return;
+      const heading = document.createElement("p");
+      heading.className = "eyebrow";
+      heading.textContent = "Fortsätt som";
+      container.append(heading, ...identities.map(i => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "identity-btn";
+        button.textContent = i.alias;
+        button.addEventListener("click", () => { location.href = `/r/${encodeURIComponent(i.id)}/`; });
+        return button;
+      }));
     }
 
     document.getElementById("new-identity-form").addEventListener("submit", async (e) => {

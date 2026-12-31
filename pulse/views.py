@@ -94,17 +94,24 @@ def _parse_answer(question, post):
         return raw if raw in question.options else None
     if question.type == Question.Type.NUMBER:
         try:
-            return float(raw)
+            value = float(raw)
         except ValueError:
             return None
+        return value if math.isfinite(value) else None
     return None
+
+
+# The guest app needs no login, so these bound what one identity can store.
+MAX_SUGGESTION_LENGTH = 300
+MAX_SUGGESTIONS_PER_RESPONDENT = 20
 
 
 @require_POST
 def suggest_question(request, respondent_id):
     respondent = get_object_or_404(Respondent, id=respondent_id)
-    text = request.POST.get("text_sv", "").strip()
-    if text:
+    text = request.POST.get("text_sv", "").strip()[:MAX_SUGGESTION_LENGTH]
+    suggested = Question.objects.filter(suggested_by_respondent=respondent).count()
+    if text and suggested < MAX_SUGGESTIONS_PER_RESPONDENT:
         Question.objects.create(
             text_sv=text,
             type=Question.Type.BOOLEAN,
